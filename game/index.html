@@ -1,183 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Echo Isles — Spot the Difference</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0b2530; }
   body {
-    background: #0f2a33;
-    background-image: radial-gradient(ellipse at 50% 0%, #17424f 0%, #0f2a33 70%);
-    color: #f2ede3;
-    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; overflow: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8f4f6;
   }
-  #app { width: 1280px; height: 720px; position: relative; padding: 14px 20px 10px; }
-  /* ---- top bar ---- */
-  .topbar { display: flex; align-items: center; gap: 18px; height: 56px; }
-  .brand { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap; }
-  .brand span { color: #ffd93d; }
-  .level { line-height: 1.15; min-width: 190px; }
-  .level #levelName { font-size: 16px; font-weight: 700; }
-  .level #levelSub { font-size: 12px; color: #b9d4d6; }
-  .timer { flex: 1; display: flex; align-items: center; gap: 10px; }
-  .timer .bar { flex: 1; height: 12px; background: rgba(255,255,255,0.14); border-radius: 6px; overflow: hidden; }
-  .timer .bar #timerFill { height: 100%; width: 100%; background: #57c98b; border-radius: 6px; transition: width 0.2s linear; }
-  .timer .bar #timerFill.low { background: #ff5a5a; }
-  .timer #timerText { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; min-width: 52px; text-align: right; }
-  .scorebox { text-align: right; line-height: 1.1; }
-  .scorebox #score { font-size: 22px; font-weight: 800; color: #ffd93d; }
-  .scorebox .lbl { font-size: 11px; color: #b9d4d6; letter-spacing: 1px; text-transform: uppercase; }
-  .dots { font-size: 17px; letter-spacing: 2px; color: #ffd93d; white-space: nowrap; }
-  .strikes { font-size: 15px; letter-spacing: 2px; color: #7fa8ab; white-space: nowrap; }
-  .strikes.bad { color: #ff5a5a; }
-  button {
-    font: inherit; color: #123038; background: #ffd93d; border: none; border-radius: 8px;
-    padding: 8px 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  #wrap { width: min(1280px, 100vw); padding: 8px; }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    background: #e8f4f6;
   }
-  button:hover { background: #ffe36e; }
-  button:disabled { opacity: 0.45; cursor: default; }
-  button.ghost { background: rgba(255,255,255,0.14); color: #f2ede3; }
-  button.ghost:hover { background: rgba(255,255,255,0.24); }
-  /* ---- boards ---- */
-  .boards { display: flex; align-items: stretch; gap: 0; margin-top: 8px; }
-  .panel { position: relative; }
-  .panel canvas {
-    display: block; width: 600px; height: 440px; border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: #fff;
+  #foot {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(232, 244, 246, 0.6);
   }
-  .panel .tag {
-    position: absolute; top: 10px; left: 10px; background: rgba(15,42,51,0.75); color: #fff;
-    font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px;
-  }
-  .divider {
-    width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  }
-  .divider .lens { font-size: 26px; }
-  .divider .vs { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #ffd93d; writing-mode: vertical-rl; }
-  /* ---- message + help ---- */
-  #message { height: 30px; line-height: 30px; text-align: center; font-size: 15px; color: #d7ecee; margin-top: 6px; }
-  #message.good { color: #8be3ae; }
-  #message.bad { color: #ff9a8a; }
-  .help { text-align: center; font-size: 12px; color: #8fb3b6; margin-top: 2px; }
-  .help b { color: #d7ecee; }
-  /* ---- overlays ---- */
-  .overlay {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: rgba(10, 28, 34, 0.72); z-index: 10; border-radius: 8px;
-  }
-  .overlay.hidden { display: none; }
-  .card {
-    background: #fbf6ea; color: #233038; border-radius: 16px; padding: 30px 38px; max-width: 560px;
-    text-align: center; box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-  }
-  .card h1 { font-size: 40px; margin-bottom: 4px; }
-  .card h2 { font-size: 30px; margin-bottom: 8px; }
-  .card p { font-size: 15px; line-height: 1.5; margin: 8px 0; color: #4a5a5e; }
-  .card .big { font-size: 54px; font-weight: 800; color: #d99a1f; margin: 6px 0; }
-  .card ul { list-style: none; text-align: left; margin: 12px auto 4px; max-width: 420px; }
-  .card ul li { font-size: 14px; line-height: 1.6; color: #4a5a5e; padding-left: 22px; position: relative; }
-  .card ul li::before { content: "🔍"; position: absolute; left: 0; top: 0; font-size: 12px; }
-  .card .row { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
-  .card .row button { font-size: 16px; padding: 11px 22px; }
-  .card .row button.ghost { background: #e3dcc9; color: #233038; }
-  .card .row button.ghost:hover { background: #d5cdb4; }
-  .card .fine { font-size: 12px; color: #8a979a; }
 </style>
 </head>
 <body>
-<div id="app">
-  <header class="topbar">
-    <div class="brand">🔍 Echo <span>Isles</span></div>
-    <div class="level"><div id="levelName">Level 1 · Sunny Garden</div><div id="levelSub">A quiet morning among the flowers</div></div>
-    <div class="timer"><div class="bar"><div id="timerFill"></div></div><div id="timerText">1:30</div></div>
-    <div class="dots" id="foundDots" title="Differences found">○○○○○</div>
-    <div class="strikes" id="strikes" title="Strikes">···</div>
-    <div class="scorebox"><div id="score">0</div><div class="lbl">Score</div></div>
-    <button id="hintBtn" type="button">💡 Hint (3)</button>
-    <button id="muteBtn" type="button" class="ghost">🔊 Sound</button>
-    <button id="pauseBtn" type="button" class="ghost">⏸ Pause</button>
-  </header>
-
-  <main class="boards">
-    <div class="panel"><canvas id="leftCanvas"></canvas><span class="tag">LEFT · ORIGINAL</span></div>
-    <div class="divider"><span class="lens">🔍</span><span class="vs">FIND 5</span></div>
-    <div class="panel"><canvas id="rightCanvas"></canvas><span class="tag">RIGHT · TWIN</span></div>
-  </main>
-
-  <div id="message">Find the differences between the twin pictures.</div>
-  <div class="help">Click a difference on either picture · <b>←→↑↓</b> move the crosshair · <b>Enter</b> check · <b>H</b> hint · <b>P</b> pause · <b>M</b> mute · <b>R</b> restart level</div>
-
-  <div class="overlay" id="ovTitle">
-    <div class="card">
-      <h1>🔍 Echo Isles</h1>
-      <p><b>Spot the Difference</b> — two pictures that look the same, but five things changed.</p>
-      <ul>
-        <li>6 hand-painted scenes, from a sunny garden to a deep reef — 5 differences in each.</li>
-        <li>Click a difference on either picture: +100 points. Wrong click: −20 and a strike.</li>
-        <li>Beat the clock for a time bonus. 3 strikes, or time up, and the level restarts.</li>
-        <li>Stuck? A hint rings a difference for you (−15). Mouse or keyboard — your call.</li>
-      </ul>
-      <div class="row"><button id="startBtn" type="button">▶ Start the voyage</button></div>
-      <p class="fine">Made for make.fun’s “Make the best spot the difference game” bounty · $100 · free to enter</p>
-    </div>
+  <div id="wrap">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div id="foot">Echo Isles — Spot the Difference · 6 座小岛 · 每关 5 处不同 · 全部画面 Canvas 手绘 · 离线可玩</div>
   </div>
-
-  <div class="overlay hidden" id="ovIntro">
-    <div class="card">
-      <h2 id="introName">Level 1 · Sunny Garden</h2>
-      <p id="introSub">A quiet morning among the flowers</p>
-      <p><b id="introDiffs">Find 5 differences</b> · <span id="introTime">90s on the clock</span></p>
-      <div class="row"><button id="introStartBtn" type="button">▶ Start level</button></div>
-    </div>
-  </div>
-
-  <div class="overlay hidden" id="ovClear">
-    <div class="card">
-      <h2 id="clearTitle">Level cleared!</h2>
-      <p id="clearFound"></p>
-      <p id="clearBonus"></p>
-      <p id="clearScore"></p>
-      <div class="row"><button id="clearNextBtn" type="button">Next level →</button></div>
-    </div>
-  </div>
-
-  <div class="overlay hidden" id="ovPause">
-    <div class="card">
-      <h2>Paused</h2>
-      <p>Take a breath. The differences will wait.</p>
-      <div class="row">
-        <button id="resumeBtn" type="button">▶ Resume</button>
-        <button id="pauseRestartBtn" type="button" class="ghost">Restart level</button>
-        <button id="pauseTitleBtn" type="button" class="ghost">Back to title</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay hidden" id="ovOver">
-    <div class="card">
-      <h2>Level failed</h2>
-      <p id="overReason"></p>
-      <p id="overScore"></p>
-      <div class="row"><button id="retryBtn" type="button">↻ Retry level</button></div>
-    </div>
-  </div>
-
-  <div class="overlay hidden" id="ovVictory">
-    <div class="card">
-      <h2>🏆 You cleared every scene!</h2>
-      <div class="big" id="victoryScore">0</div>
-      <p id="victoryStats"></p>
-      <div class="row">
-        <button id="againBtn" type="button">↻ Play again</button>
-        <button id="titleBtn" type="button" class="ghost">Back to title</button>
-      </div>
-    </div>
-  </div>
-</div>
-<script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,94 +1,87 @@
-// Level data for Echo Isles — Spot the Difference.
-// One panel is 600 x 440. Every difference has an id (the scene painter uses it to
-// change the right panel), a click target (x, y, r) and a short label for the recap.
-// Six hand-drawn scenes, five differences each, timers that tighten as you go.
-export const PANEL_W = 600;
-export const PANEL_H = 440;
+// levels.js — Echo Isles 的 6 关定义。
+// 每关 5 处不同，坐标是场景本地坐标 (0..560, 0..420)，和 scenes.js 里
+// 画出来的东西一一对应。kind：
+//   missing — 只在左图出现；added — 只在右图出现；
+//   color — 两边颜色不一样；moved — 位置挪了，(x,y) 是左图位置，
+//   (bx,by) 是右图位置，点中任意一边都算找到。
 
 export const LEVELS = [
   {
-    id: 'garden',
-    name: 'Sunny Garden',
-    sub: 'A quiet morning among the flowers',
-    seconds: 90,
-    diffs: [
-      { id: 'apple', x: 150, y: 196, r: 26, label: 'the missing apple' },
-      { id: 'butterfly', x: 432, y: 150, r: 26, label: 'the butterfly’s wings' },
-      { id: 'flower', x: 252, y: 384, r: 24, label: 'the missing tulip' },
-      { id: 'duck', x: 498, y: 362, r: 28, label: 'the missing duck' },
-      { id: 'cloud', x: 88, y: 62, r: 30, label: 'the missing cloud' },
-    ],
-  },
-  {
     id: 'beach',
-    name: 'Beach Sunset',
-    sub: 'Golden hour by the sea',
-    seconds: 90,
+    name: '日出沙滩',
+    en: 'Sunrise Beach',
+    blurb: '清晨的第一缕阳光洒在沙滩上，木船正要出海。',
     diffs: [
-      { id: 'starfish', x: 520, y: 392, r: 26, label: 'the missing starfish' },
-      { id: 'sail', x: 428, y: 148, r: 26, label: 'the boat’s sail' },
-      { id: 'gull', x: 182, y: 72, r: 26, label: 'the missing seagull' },
-      { id: 'claw', x: 302, y: 372, r: 24, label: 'the crab’s claw' },
-      { id: 'stripe', x: 322, y: 178, r: 26, label: 'the umbrella stripe' },
+      { x: 430, y: 368, r: 30, kind: 'missing', label: '沙滩上的螃蟹' },
+      { x: 148, y: 388, r: 28, kind: 'added', label: '多出来的海星' },
+      { x: 332, y: 252, r: 36, kind: 'color', label: '木船帆的颜色' },
+      { x: 92, y: 72, r: 40, kind: 'moved', bx: 158, by: 72, label: '太阳的位置' },
+      { x: 432, y: 62, r: 34, kind: 'missing', label: '天上的一朵云' },
     ],
   },
   {
-    id: 'kitchen',
-    name: 'Cozy Kitchen',
-    sub: 'Tea is on, the cat is asleep',
-    seconds: 85,
+    id: 'lagoon',
+    name: '蓝色泻湖',
+    en: 'Blue Lagoon',
+    blurb: '阳光穿透清澈的湖水，海龟在珊瑚间慢慢游过。',
     diffs: [
-      { id: 'clock', x: 482, y: 92, r: 26, label: 'the clock’s hands' },
-      { id: 'apple', x: 202, y: 302, r: 24, label: 'the missing apple' },
-      { id: 'leaf', x: 92, y: 322, r: 24, label: 'the missing leaf' },
-      { id: 'steam', x: 308, y: 236, r: 26, label: 'the kettle’s steam' },
-      { id: 'jar', x: 452, y: 202, r: 24, label: 'the jam jar’s colour' },
+      { x: 280, y: 235, r: 46, kind: 'missing', label: '湖中央的海龟' },
+      { x: 482, y: 302, r: 30, kind: 'added', label: '多出来的粉珊瑚' },
+      { x: 150, y: 148, r: 30, kind: 'color', label: '小鱼的颜色' },
+      { x: 92, y: 382, r: 26, kind: 'moved', bx: 142, by: 382, label: '沙地上的贝壳' },
+      { x: 502, y: 205, r: 30, kind: 'missing', label: '右边的一丛海草' },
     ],
   },
   {
-    id: 'space',
-    name: 'Starlight Space',
-    sub: 'Drifting far above the world',
-    seconds: 85,
+    id: 'grove',
+    name: '棕榈林',
+    en: 'Palm Grove',
+    blurb: '鹦鹉站在枝头，椰子熟了，花香引来了蝴蝶。',
     diffs: [
-      { id: 'ring', x: 360, y: 147, r: 26, label: 'the planet’s ring' },
-      { id: 'flag', x: 202, y: 282, r: 26, label: 'the astronaut’s flag' },
-      { id: 'star', x: 92, y: 82, r: 24, label: 'the missing star' },
-      { id: 'comet', x: 520, y: 222, r: 28, label: 'the comet’s tail' },
-      { id: 'antenna', x: 500, y: 310, r: 24, label: 'the alien’s antenna' },
+      { x: 402, y: 132, r: 34, kind: 'missing', label: '枝头上的鹦鹉' },
+      { x: 122, y: 222, r: 28, kind: 'added', label: '多出来的蝴蝶' },
+      { x: 252, y: 362, r: 28, kind: 'color', label: '野花的颜色' },
+      { x: 198, y: 182, r: 30, kind: 'moved', bx: 242, by: 182, label: '香蕉的位置' },
+      { x: 502, y: 352, r: 30, kind: 'missing', label: '角落里的小棕榈苗' },
     ],
   },
   {
-    id: 'winter',
-    name: 'Winter Forest',
-    sub: 'Snow hushes the pines',
-    seconds: 80,
+    id: 'bay',
+    name: '岩石湾灯塔',
+    en: 'Rocky Bay Lighthouse',
+    blurb: '傍晚的灯塔亮起，海鸥归巢，浮标在浪里起伏。',
     diffs: [
-      { id: 'button', x: 202, y: 302, r: 24, label: 'the snowman’s button' },
-      { id: 'lantern', x: 452, y: 202, r: 26, label: 'the lantern’s glow' },
-      { id: 'owl', x: 122, y: 122, r: 26, label: 'the missing owl' },
-      { id: 'smoke', x: 352, y: 112, r: 26, label: 'the chimney smoke' },
-      { id: 'antler', x: 468, y: 268, r: 24, label: 'the deer’s antler' },
+      { x: 352, y: 82, r: 30, kind: 'missing', label: '天空中的一只海鸥' },
+      { x: 452, y: 302, r: 28, kind: 'added', label: '多出来的浮标' },
+      { x: 96, y: 92, r: 38, kind: 'color', label: '灯塔灯光的颜色' },
+      { x: 482, y: 362, r: 32, kind: 'moved', bx: 428, by: 372, label: '岸边岩石的位置' },
+      { x: 96, y: 182, r: 26, kind: 'missing', label: '灯塔上的一扇窗' },
     ],
   },
   {
-    id: 'reef',
-    name: 'Underwater Reef',
-    sub: 'Down where the light turns blue',
-    seconds: 80,
+    id: 'falls',
+    name: '瀑布水潭',
+    en: 'Waterfall Pool',
+    blurb: '瀑布落进碧绿的水潭，青蛙蹲在石头上看鱼游过。',
     diffs: [
-      { id: 'fish', x: 202, y: 152, r: 26, label: 'the pink fish' },
-      { id: 'chest', x: 452, y: 362, r: 28, label: 'the treasure chest' },
-      { id: 'arm', x: 302, y: 252, r: 26, label: 'the octopus’s arm' },
-      { id: 'turtle', x: 522, y: 142, r: 28, label: 'the missing turtle' },
-      { id: 'bubbles', x: 152, y: 302, r: 24, label: 'the missing bubbles' },
+      { x: 422, y: 352, r: 30, kind: 'missing', label: '石头上的青蛙' },
+      { x: 102, y: 382, r: 28, kind: 'added', label: '多出来的一朵花' },
+      { x: 282, y: 332, r: 30, kind: 'color', label: '水潭里鱼的颜色' },
+      { x: 202, y: 122, r: 28, kind: 'moved', bx: 252, by: 102, label: '蜻蜓的位置' },
+      { x: 502, y: 182, r: 30, kind: 'missing', label: '崖边的一丛蕨叶' },
+    ],
+  },
+  {
+    id: 'night',
+    name: '月夜小岛',
+    en: 'Moonlit Isle',
+    blurb: '月亮升起来了，萤火虫点亮了夜，独木舟还停在岸边。',
+    diffs: [
+      { x: 112, y: 132, r: 32, kind: 'missing', label: '棕榈上的猫头鹰' },
+      { x: 402, y: 72, r: 32, kind: 'added', label: '多出来的一颗流星' },
+      { x: 452, y: 362, r: 30, kind: 'color', label: '灯笼的光色' },
+      { x: 302, y: 302, r: 38, kind: 'moved', bx: 352, by: 302, label: '独木舟的位置' },
+      { x: 202, y: 252, r: 30, kind: 'missing', label: '草丛里的一群萤火虫' },
     ],
   },
 ];
-
-export const FOUND_POINTS = 100;
-export const WRONG_PENALTY = 20;
-export const HINT_COST = 15;
-export const HINTS_PER_LEVEL = 3;
-export const MAX_STRIKES = 3;
-export const CLEAR_BONUS_PER_SECOND = 5;
